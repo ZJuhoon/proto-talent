@@ -1,0 +1,12 @@
+Junior Data Analyst — Example Retail Group (Singapore)
+
+About the role: You will turn sales and customer data into insights for our merchandising and marketing teams.
+
+Requirements:
+- Strong SQL skills: writing joins and aggregations on large tables (must have)
+- Python (pandas) for data cleaning and analysis (must have)
+- Build and maintain dashboards in Tableau or Power BI (must have)
+- Solid grounding in statistics; able to design and read A/B tests (nice to have)
+- Advanced Excel (pivot tables, lookups) (must have)
+- Communicate findings clearly to non-technical stakeholders (must have)
+- Experience with dbt or Airflow is a plus

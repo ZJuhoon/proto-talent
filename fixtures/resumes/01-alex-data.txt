@@ -1,0 +1,18 @@
+Alex Tan
+alex.tan@example.com | +65 9123 4567 | Singapore
+
+EDUCATION
+Bachelor of Science in Statistics, Lion City University, 2025
+Relevant modules: Regression Analysis, Probability, Database Systems
+
+PROJECTS
+Hawker Centre Footfall Analysis — Cleaned 3 months of open data with pandas, handled missing values and built charts with matplotlib to show peak hours.
+Course Feedback Dashboard — Built a Tableau dashboard for a student club to track event sign-ups.
+
+EXPERIENCE
+Research Assistant (part-time), Department of Statistics, 2024
+Wrote SQL queries in PostgreSQL to extract survey responses and ran hypothesis tests in Python.
+Presented weekly findings to the supervising professor.
+
+SKILLS
+Python, pandas, SQL, Excel, Tableau, statistics

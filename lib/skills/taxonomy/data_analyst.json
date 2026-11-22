@@ -1,0 +1,17 @@
+{
+  "_placeholder": "PLACEHOLDER — founder to replace with SFw-aligned skills and proficiency levels (SKILL.md §14).",
+  "roleKey": "data_analyst",
+  "title": "Data Analyst",
+  "sfwTrack": "ICT — Data & Artificial Intelligence",
+  "skills": [
+    { "id": "sql", "name": "SQL & Database Querying", "sfwSkill": "Database Administration / Data Engineering", "keywords": ["sql", "mysql", "postgres", "postgresql", "sqlite", "query", "queries", "joins", "bigquery"], "typicalLevel": 3 },
+    { "id": "python_data", "name": "Python for Data Analysis", "sfwSkill": "Data Analytics", "keywords": ["python", "pandas", "numpy", "jupyter", "notebook"], "typicalLevel": 3 },
+    { "id": "spreadsheets", "name": "Spreadsheet Modelling", "sfwSkill": "Data Analytics", "keywords": ["excel", "google sheets", "spreadsheet", "pivot", "vlookup", "xlookup"], "typicalLevel": 2 },
+    { "id": "data_visualisation", "name": "Data Visualisation", "sfwSkill": "Data Visualisation", "keywords": ["visualisation", "visualization", "chart", "charts", "matplotlib", "seaborn", "plotly"], "typicalLevel": 3 },
+    { "id": "bi_dashboards", "name": "BI Dashboards", "sfwSkill": "Business Intelligence", "keywords": ["tableau", "power bi", "powerbi", "looker", "dashboard", "dashboards", "metabase"], "typicalLevel": 3 },
+    { "id": "statistics", "name": "Statistical Analysis", "sfwSkill": "Statistical Analysis", "keywords": ["statistics", "statistical", "regression", "hypothesis", "probability", "t-test", "anova"], "typicalLevel": 3 },
+    { "id": "ab_testing", "name": "Experimentation & A/B Testing", "sfwSkill": "Statistical Analysis", "keywords": ["a/b test", "a/b testing", "ab testing", "experiment", "experimentation"], "typicalLevel": 2 },
+    { "id": "data_cleaning", "name": "Data Cleaning & Preparation", "sfwSkill": "Data Engineering", "keywords": ["data cleaning", "cleaned", "cleaning", "etl", "missing values", "preprocessing", "data quality"], "typicalLevel": 3 },
+    { "id": "stakeholder_communication", "name": "Stakeholder Communication", "sfwSkill": "Stakeholder Management", "keywords": ["presented", "presentation", "stakeholder", "stakeholders", "communicated", "report to"], "typicalLevel": 3 }
+  ]
+}

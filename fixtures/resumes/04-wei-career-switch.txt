@@ -1,0 +1,17 @@
+Wei Ling Ng
+wl.ng@example.com | +65 9001 2233
+
+EDUCATION
+Bachelor of Arts in Economics, Lion City University, 2025
+Online certificate: Introduction to Python (self-paced)
+
+PROJECTS
+Personal Budget Tracker — Google Sheets with formulas to categorise monthly spending.
+Survey Analysis — Analysed a class survey of 80 students in Excel and presented results.
+
+EXPERIENCE
+Customer Service Associate (part-time), Retail Store, 2022–2024
+Handled customer enquiries and logged issues in the store CRM.
+
+SKILLS
+Excel, Google Sheets, basic Python

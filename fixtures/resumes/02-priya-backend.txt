@@ -1,0 +1,18 @@
+Priya Raman
+priya.r@example.com | 8234 5678
+
+EDUCATION
+Bachelor of Computing (Computer Science), Merlion Institute of Technology, 2025
+
+PROJECTS
+Campus Bookings API — Built a REST API in Node.js with Express and PostgreSQL to let students book study rooms. Wrote unit tests with Jest and deployed it on Heroku.
+Chat App — Real-time chat using WebSockets; stored messages in MongoDB.
+LeetCode practice — Solved 150 problems on data structures and algorithms.
+
+EXPERIENCE
+Software Engineering Intern, Fictional Fintech Pte Ltd, May–Aug 2024
+Implemented two endpoints for an internal admin service in Java Spring Boot.
+Participated in code review through GitHub pull requests.
+
+SKILLS
+Java, JavaScript, Node.js, SQL, Git, Docker (basic)

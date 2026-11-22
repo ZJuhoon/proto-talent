@@ -1,0 +1,18 @@
+{
+  "_placeholder": "PLACEHOLDER — founder to replace with SFw-aligned skills and proficiency levels (SKILL.md §14).",
+  "roleKey": "backend_engineer",
+  "title": "Backend Engineer",
+  "sfwTrack": "ICT — Software & Applications",
+  "skills": [
+    { "id": "programming", "name": "Server-side Programming", "sfwSkill": "Applications Development", "keywords": ["java", "python", "node", "node.js", "nodejs", "go", "golang", "typescript", "c#", "spring", "django", "flask", "express", "fastapi"], "typicalLevel": 3 },
+    { "id": "api_design", "name": "API Design (REST/GraphQL)", "sfwSkill": "Applications Integration", "keywords": ["rest", "restful", "api", "apis", "graphql", "endpoint", "endpoints", "grpc"], "typicalLevel": 3 },
+    { "id": "sql", "name": "SQL & Database Querying", "sfwSkill": "Database Administration", "keywords": ["sql", "mysql", "postgres", "postgresql", "sqlite", "query", "queries", "joins"], "typicalLevel": 3 },
+    { "id": "data_modelling", "name": "Data Modelling", "sfwSkill": "Data Design", "keywords": ["schema", "data model", "normalisation", "normalization", "orm", "prisma", "mongodb", "nosql"], "typicalLevel": 3 },
+    { "id": "version_control", "name": "Version Control (Git)", "sfwSkill": "Software Configuration", "keywords": ["git", "github", "gitlab", "pull request", "code review"], "typicalLevel": 2 },
+    { "id": "testing", "name": "Automated Testing", "sfwSkill": "Software Testing", "keywords": ["unit test", "unit tests", "testing", "pytest", "junit", "jest", "integration test", "tdd"], "typicalLevel": 3 },
+    { "id": "containers_cloud", "name": "Containers & Cloud Deployment", "sfwSkill": "Cloud Computing", "keywords": ["docker", "kubernetes", "aws", "gcp", "azure", "deployed", "deployment", "ci/cd", "heroku", "vercel"], "typicalLevel": 2 },
+    { "id": "system_design", "name": "System Design Fundamentals", "sfwSkill": "Solution Architecture", "keywords": ["system design", "scalability", "caching", "redis", "message queue", "kafka", "microservices", "load balancing"], "typicalLevel": 2 },
+    { "id": "dsa", "name": "Data Structures & Algorithms", "sfwSkill": "Applications Development", "keywords": ["data structures", "algorithms", "leetcode", "complexity", "big-o"], "typicalLevel": 3 },
+    { "id": "security_basics", "name": "Application Security Basics", "sfwSkill": "Cyber and Data Breach Incident Management", "keywords": ["authentication", "authorization", "oauth", "jwt", "owasp", "security", "encryption"], "typicalLevel": 2 }
+  ]
+}

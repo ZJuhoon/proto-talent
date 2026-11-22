@@ -1,0 +1,17 @@
+{
+  "_placeholder": "PLACEHOLDER — founder to replace with SFw-aligned skills and proficiency levels (SKILL.md §14).",
+  "roleKey": "business_ops",
+  "title": "Operations / Business Ops",
+  "sfwTrack": "Business Operations",
+  "skills": [
+    { "id": "process_improvement", "name": "Process Improvement", "sfwSkill": "Business Process Re-engineering", "keywords": ["process", "workflow", "streamlined", "efficiency", "lean", "six sigma", "automation", "automated"], "typicalLevel": 3 },
+    { "id": "spreadsheets", "name": "Spreadsheet Modelling", "sfwSkill": "Data Analytics", "keywords": ["excel", "google sheets", "spreadsheet", "pivot", "vlookup", "xlookup"], "typicalLevel": 3 },
+    { "id": "data_analysis_ops", "name": "Operational Data Analysis", "sfwSkill": "Data Analytics", "keywords": ["analysis", "analysed", "analyzed", "metrics", "kpi", "kpis", "report", "reporting"], "typicalLevel": 3 },
+    { "id": "project_coordination", "name": "Project Coordination", "sfwSkill": "Project Management", "keywords": ["project", "coordinated", "timeline", "milestone", "organised", "organized", "planning", "asana", "jira", "trello"], "typicalLevel": 3 },
+    { "id": "stakeholder_communication", "name": "Stakeholder Communication", "sfwSkill": "Stakeholder Management", "keywords": ["presented", "presentation", "stakeholder", "stakeholders", "communicated", "liaised", "vendors", "vendor"], "typicalLevel": 3 },
+    { "id": "sql", "name": "SQL & Database Querying", "sfwSkill": "Data Analytics", "keywords": ["sql", "mysql", "postgres", "postgresql", "query", "queries"], "typicalLevel": 2 },
+    { "id": "crm_tools", "name": "CRM & Business Tools", "sfwSkill": "Customer Relationship Management", "keywords": ["salesforce", "hubspot", "crm", "zendesk", "erp", "sap", "notion"], "typicalLevel": 2 },
+    { "id": "documentation", "name": "Documentation & SOPs", "sfwSkill": "Business Documentation", "keywords": ["sop", "sops", "documentation", "documented", "playbook", "guidelines", "manual"], "typicalLevel": 2 },
+    { "id": "problem_solving", "name": "Structured Problem Solving", "sfwSkill": "Problem Solving", "keywords": ["root cause", "problem solving", "case competition", "solved", "troubleshoot", "troubleshooting"], "typicalLevel": 3 }
+  ]
+}

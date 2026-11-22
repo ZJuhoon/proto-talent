@@ -1,0 +1,13 @@
+Graduate Backend Engineer — Example Payments (Singapore)
+
+You will build and operate services that move money safely for thousands of merchants.
+
+What we look for:
+- Proficiency in one server-side language (Java, Go or Python) (must have)
+- Designing RESTful APIs and working with relational databases / SQL (must have)
+- Writing automated unit and integration tests (must have)
+- Git and code-review workflow (must have)
+- Docker and deploying to AWS (nice to have)
+- Understanding of caching, queues (Kafka) and basic system design (nice to have)
+- Awareness of authentication and secure coding (OWASP) (nice to have)
+- Experience with Terraform is a bonus

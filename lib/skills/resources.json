@@ -1,0 +1,12 @@
+{
+  "_placeholder": "PLACEHOLDER — founder to curate (SKILL.md §14). Only links in this file may ever be shown to students. Entries below are official vendor documentation pending review.",
+  "resources": [
+    { "skillId": "sql", "title": "PostgreSQL Tutorial (official docs)", "url": "https://www.postgresql.org/docs/current/tutorial.html", "type": "docs", "curated": false },
+    { "skillId": "python_data", "title": "pandas: Getting started (official docs)", "url": "https://pandas.pydata.org/docs/getting_started/index.html", "type": "docs", "curated": false },
+    { "skillId": "programming", "title": "The Python Tutorial (official docs)", "url": "https://docs.python.org/3/tutorial/", "type": "docs", "curated": false },
+    { "skillId": "version_control", "title": "Pro Git book (official)", "url": "https://git-scm.com/book/en/v2", "type": "book", "curated": false },
+    { "skillId": "containers_cloud", "title": "Docker: Get started (official docs)", "url": "https://docs.docker.com/get-started/", "type": "docs", "curated": false },
+    { "skillId": "data_visualisation", "title": "Matplotlib tutorials (official docs)", "url": "https://matplotlib.org/stable/tutorials/index.html", "type": "docs", "curated": false },
+    { "skillId": "security_basics", "title": "OWASP Top Ten", "url": "https://owasp.org/www-project-top-ten/", "type": "reference", "curated": false }
+  ]
+}

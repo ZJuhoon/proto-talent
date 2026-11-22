@@ -1,0 +1,18 @@
+Farid Hassan
+farid.h@example.com | 9345 6789
+
+EDUCATION
+Diploma in Information Technology, Harbour Polytechnic, 2023
+Bachelor of Science in Computer Science (in progress), Merlion Institute of Technology, 2026
+
+PROJECTS
+Food Waste Tracker — Python Flask backend with SQLite; added JWT authentication and Docker setup; wrote pytest unit tests.
+Portfolio site — Next.js on Vercel.
+Hackathon: built a Redis cache in front of a slow API, cutting response time noticeably.
+
+EXPERIENCE
+IT Support Intern, Example Council, 2022
+Troubleshooting laptops and documented fixes in an internal knowledge base.
+
+SKILLS
+Python, Flask, SQL, Git, Docker, JavaScript

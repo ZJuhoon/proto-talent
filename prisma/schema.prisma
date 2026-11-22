@@ -1,0 +1,169 @@
+// SQLite locally. For production switch provider to "postgresql"; JSON columns are
+// stored as strings so the schema works on both.
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "sqlite"
+  url      = env("DATABASE_URL")
+}
+
+model User {
+  id         String   @id @default(cuid())
+  email      String   @unique
+  role       String   @default("student") // student | admin
+  inviteCode String
+  createdAt  DateTime @default(now())
+
+  consents   ConsentRecord[]
+  resumes    Resume[]
+  targetJobs TargetJob[]
+  diagnoses  Diagnosis[]
+  feedback   Feedback[]
+  outcomes   Outcome[]
+  events     Event[]
+  loginTokens LoginToken[]
+}
+
+model InviteCode {
+  code      String   @id
+  maxUses   Int      @default(50)
+  uses      Int      @default(0)
+  createdAt DateTime @default(now())
+}
+
+model LoginToken {
+  token     String   @id
+  userId    String
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  expiresAt DateTime
+  usedAt    DateTime?
+}
+
+model ConsentRecord {
+  id          String    @id @default(cuid())
+  userId      String
+  user        User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+  version     String
+  grantedAt   DateTime  @default(now())
+  withdrawnAt DateTime?
+}
+
+model Resume {
+  id         String   @id @default(cuid())
+  userId     String
+  user       User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  fileKey    String
+  rawText    String // AES-256-GCM encrypted, contact details already redacted
+  parsedJson String
+  createdAt  DateTime @default(now())
+  diagnoses  Diagnosis[]
+}
+
+model TargetJob {
+  id          String   @id @default(cuid())
+  userId      String
+  user        User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  roleKey     String
+  jdText      String
+  parsedJson  String
+  weeklyHours Int      @default(10)
+  createdAt   DateTime @default(now())
+  diagnoses   Diagnosis[]
+}
+
+model Diagnosis {
+  id                   String   @id @default(cuid())
+  userId               String
+  user                 User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  resumeId             String
+  resume               Resume   @relation(fields: [resumeId], references: [id], onDelete: Cascade)
+  targetJobId          String
+  targetJob            TargetJob @relation(fields: [targetJobId], references: [id], onDelete: Cascade)
+  readinessScore       Int
+  gapsJson             String
+  skillAssessmentsJson String
+  recommendationsJson  String
+  rewriteJson          String?
+  modelVersion         String
+  promptVersion        String
+  createdAt            DateTime @default(now())
+
+  plans      Plan[]
+  interviews InterviewSession[]
+  outcomes   Outcome[]
+}
+
+model Plan {
+  id          String    @id @default(cuid())
+  diagnosisId String
+  diagnosis   Diagnosis @relation(fields: [diagnosisId], references: [id], onDelete: Cascade)
+  weeks       Int
+  planJson    String
+  modelVersion  String
+  promptVersion String
+  createdAt   DateTime  @default(now())
+}
+
+model InterviewSession {
+  id          String    @id @default(cuid())
+  diagnosisId String
+  diagnosis   Diagnosis @relation(fields: [diagnosisId], references: [id], onDelete: Cascade)
+  status      String    @default("in_progress") // in_progress | completed | abandoned
+  summaryJson String?
+  modelVersion  String
+  promptVersion String
+  createdAt   DateTime  @default(now())
+  turns       InterviewTurn[]
+}
+
+model InterviewTurn {
+  id            String   @id @default(cuid())
+  sessionId     String
+  session       InterviewSession @relation(fields: [sessionId], references: [id], onDelete: Cascade)
+  index         Int
+  questionType  String // behavioural | technical | resume
+  skillId       String?
+  question      String
+  answer        String?
+  // Full exchange incl. follow-ups: [{ role: "interviewer" | "student", text }]
+  exchangesJson String   @default("[]")
+  followUpCount Int      @default(0)
+  scoresJson    String?
+  createdAt     DateTime @default(now())
+}
+
+model Feedback {
+  id         String   @id @default(cuid())
+  userId     String
+  user       User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  targetType String // diagnosis | plan | interview
+  targetId   String
+  rating     Int
+  comment    String?
+  createdAt  DateTime @default(now())
+}
+
+model Outcome {
+  id            String    @id @default(cuid())
+  userId        String
+  user          User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+  diagnosisId   String
+  diagnosis     Diagnosis @relation(fields: [diagnosisId], references: [id], onDelete: Cascade)
+  checkpointDay Int // 14 | 45
+  applications  Int
+  interviews    Int
+  offers        Int
+  employed      Boolean
+  createdAt     DateTime  @default(now())
+}
+
+model Event {
+  id        String   @id @default(cuid())
+  userId    String?
+  user      User?    @relation(fields: [userId], references: [id], onDelete: Cascade)
+  name      String
+  propsJson String   @default("{}")
+  createdAt DateTime @default(now())
+}

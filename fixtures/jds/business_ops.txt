@@ -1,0 +1,13 @@
+Business Operations Associate — Example Marketplace (Singapore)
+
+Join our ops team to keep a fast-growing marketplace running smoothly.
+
+Responsibilities and requirements:
+- Map and improve operational processes; identify bottlenecks (must have)
+- Strong Excel / Google Sheets modelling (must have)
+- Build weekly KPI reports and analyse operational metrics (must have)
+- Coordinate cross-functional projects with clear timelines (must have)
+- Liaise with vendors and internal stakeholders (must have)
+- Basic SQL to pull data (nice to have)
+- Familiarity with Salesforce or another CRM (nice to have)
+- Write SOPs and documentation (nice to have)
