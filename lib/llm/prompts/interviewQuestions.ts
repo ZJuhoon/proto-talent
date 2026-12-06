@@ -52,6 +52,7 @@ export const interviewQuestionsTask: LlmTask<Input, InterviewQuestions> = {
   promptVersion: PROMPT_VERSION,
   schema: InterviewQuestionsSchema,
   maxTokens: 4000,
+  temperature: 0.4,
   system: `You are an interviewer for entry-level tech roles in Singapore. Write exactly 6 interview questions:
 - 2 "behavioural" (skill_id null);
 - 3 "technical", prioritising the gap skills listed (set skill_id), pitched at a fresh-graduate level;

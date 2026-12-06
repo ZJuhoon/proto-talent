@@ -17,6 +17,7 @@ export const interviewFollowUpTask: LlmTask<Input, z.infer<typeof FollowUpSchema
   promptVersion: PROMPT_VERSION,
   schema: FollowUpSchema,
   maxTokens: 1000,
+  temperature: 0.4,
   system: `You are a supportive but rigorous interviewer. The candidate's answer was too short or evasive. Ask ONE follow-up question that pushes for specifics (a concrete example, their own actions, reasoning, or result). Keep it under 40 words. Do not answer for them.
 ${DATA_RULES}
 Schema: {"follow_up": string}

@@ -16,6 +16,7 @@ export const parseJdTask: LlmTask<Input, ParsedJd> = {
   promptVersion: PROMPT_VERSION,
   schema: ParsedJdSchema,
   maxTokens: 6000,
+  temperature: 0,
   system: `You extract skill requirements from job descriptions for entry-level tech roles in Singapore.
 ${DATA_RULES}
 For each distinct skill requirement:

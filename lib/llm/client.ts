@@ -1,14 +1,12 @@
-import Anthropic from "@anthropic-ai/sdk";
 import { prisma } from "@/lib/db";
 import type { LlmTask, ModelTier } from "./task";
+import { completerFor, PROVIDERS, ProviderError, type ChatMessage, type Provider, type RemoteProvider } from "./providers";
 
-// Anthropic client wrapper: provider selection, retries, timeouts, zod validation, logging (SKILL.md §9).
-//
-// Note on temperature: the spec asks for 0 (diagnosis/scoring) and 0.4 (plans/questions), but the
-// current default models (claude-sonnet-5-5, claude-haiku-5-5) reject non-default sampling params, so
-// none are sent. Determinism comes from scoring in code. Logged in docs/backlog.md.
+// LLM client: provider selection, zod validation with one corrective retry, logging (SKILL.md §9).
+// Providers: Claude (default), DeepSeek and Qwen for developers who cannot reach Anthropic, and a
+// deterministic mock when no key is configured.
 
-export type Provider = "anthropic" | "mock";
+export type { Provider } from "./providers";
 
 export class LlmError extends Error {
   constructor(
@@ -19,34 +17,54 @@ export class LlmError extends Error {
   }
 }
 
-// $ per 1M tokens (input, output).
+// $ per 1M tokens (input, output). DeepSeek uses its peak-hour rates, so costs are an upper bound.
+// Qwen prices vary by region and are not listed here: set them with LLM_PRICES, e.g.
+// LLM_PRICES='{"qwen-plus":[0.4,1.2],"qwen-flash":[0.05,0.4]}'
 const PRICES: Record<string, [number, number]> = {
   "claude-sonnet-5-5": [2, 10],
   "claude-haiku-5-5": [0.1, 0.5],
   "claude-opus-5-5": [4, 20],
+  "deepseek-v4-pro": [1.32, 3.96],
+  "deepseek-flash": [0.3, 1.2],
 };
 
-export function resolveProvider(): Provider {
-  const setting = (process.env.LLM_PROVIDER ?? "auto").toLowerCase();
-  if (setting === "mock" || setting === "anthropic") return setting;
-  return process.env.ANTHROPIC_API_KEY ? "anthropic" : "mock";
+function priceTable(): Record<string, [number, number]> {
+  try {
+    return { ...PRICES, ...(process.env.LLM_PRICES ? JSON.parse(process.env.LLM_PRICES) : {}) };
+  } catch {
+    console.error("[llm] LLM_PRICES is not valid JSON; ignoring it");
+    return PRICES;
+  }
 }
 
-export function modelFor(tier: ModelTier): string {
-  return tier === "main"
-    ? process.env.LLM_MODEL_MAIN || "claude-sonnet-5-5"
-    : process.env.LLM_MODEL_LIGHT || "claude-haiku-5-5";
+/** auto = the first provider with an API key (Claude, then DeepSeek, then Qwen), otherwise mock. */
+export function resolveProvider(): Provider {
+  const setting = (process.env.LLM_PROVIDER ?? "auto").toLowerCase();
+  if (setting === "mock" || setting in PROVIDERS) return setting as Provider;
+  for (const p of Object.keys(PROVIDERS) as RemoteProvider[]) {
+    if (process.env[PROVIDERS[p].keyEnv]) return p;
+  }
+  return "mock";
+}
+
+/** LLM_MODEL_MAIN / LLM_MODEL_LIGHT override the active provider's default models. */
+export function modelFor(tier: ModelTier, provider: Provider = resolveProvider()): string {
+  const override = tier === "main" ? process.env.LLM_MODEL_MAIN : process.env.LLM_MODEL_LIGHT;
+  if (override) return override;
+  return PROVIDERS[provider === "mock" ? "anthropic" : provider].models[tier];
+}
+
+export function providerLabel(provider: Provider = resolveProvider()): string {
+  return provider === "mock" ? "Demo mock" : PROVIDERS[provider].label;
 }
 
 export function costUsd(model: string, inputTokens: number, outputTokens: number): number {
-  const [inPrice, outPrice] = PRICES[model] ?? [0, 0];
+  const [inPrice, outPrice] = priceTable()[model] ?? [0, 0];
   return (inputTokens * inPrice + outputTokens * outPrice) / 1_000_000;
 }
 
-let client: Anthropic | null = null;
-function anthropic(): Anthropic {
-  client ??= new Anthropic({ timeout: 90_000, maxRetries: 2 });
-  return client;
+export function hasPrice(model: string): boolean {
+  return model in priceTable();
 }
 
 export interface LlmResult<O> {
@@ -79,11 +97,19 @@ async function logCall(ctx: CallCtx, props: Record<string, unknown>) {
   }
 }
 
+const USER_MESSAGES: Record<ProviderError["kind"], string> = {
+  auth: "The AI service is not configured correctly (invalid API key).",
+  rate_limit: "The AI service is busy right now. Please try again in a minute.",
+  refused: "We couldn't process this content. Please check your input and try again.",
+  other: "Our AI step failed. Please try again in a moment.",
+};
+
 export async function runTask<I, O>(task: LlmTask<I, O>, input: I, ctx: CallCtx = {}): Promise<LlmResult<O>> {
   const provider = resolveProvider();
-  const model = modelFor(task.tier);
+  const model = modelFor(task.tier, provider);
   const system = task.system;
   const user = task.buildUser(input);
+  const logBase = { task: task.name, provider, promptVersion: task.promptVersion };
 
   if (provider === "mock") {
     const started = Date.now();
@@ -93,59 +119,42 @@ export async function runTask<I, O>(task: LlmTask<I, O>, input: I, ctx: CallCtx 
     const inputTokens = Math.ceil((system.length + user.length) / 4);
     const outputTokens = Math.ceil(JSON.stringify(parsed.data).length / 4);
     await logCall(ctx, {
-      task: task.name, provider, model, promptVersion: task.promptVersion, inputTokens, outputTokens,
-      latencyMs: Date.now() - started, costUsd: costUsd(model, inputTokens, outputTokens), ok: true, estimated: true,
+      ...logBase, model, inputTokens, outputTokens, latencyMs: Date.now() - started,
+      costUsd: costUsd(model, inputTokens, outputTokens), ok: true, estimated: true,
     });
     return { data: parsed.data, modelVersion: `mock/${model}`, promptVersion: task.promptVersion };
   }
 
-  const messages: Anthropic.Beta.BetaMessageParam[] = [{ role: "user", content: user }];
+  const complete = completerFor(provider);
+  const messages: ChatMessage[] = [{ role: "user", content: user }];
   let lastError = "";
   for (let attempt = 1; attempt <= 2; attempt++) {
     const started = Date.now();
-    let response: Anthropic.Beta.BetaMessage;
+    let result;
     try {
-      response = await anthropic().beta.messages.create({
-        model,
-        max_tokens: task.maxTokens,
-        system,
-        messages,
-        // Retry on a substitute model if the requested one declines on policy grounds.
-        betas: ["server-side-fallback-2026-07-01"],
-        fallbacks: "default",
-      });
+      result = await complete({ model, system, messages, maxTokens: task.maxTokens, temperature: task.temperature });
     } catch (err) {
-      await logCall(ctx, { task: task.name, provider, model, promptVersion: task.promptVersion, ok: false, attempt,
-        latencyMs: Date.now() - started, error: err instanceof Anthropic.APIError ? `${err.status} ${err.name}` : String(err) });
-      if (err instanceof Anthropic.AuthenticationError) {
-        throw new LlmError("Anthropic authentication failed", "The AI service is not configured correctly (invalid API key).");
-      }
-      if (err instanceof Anthropic.RateLimitError) {
-        throw new LlmError("Anthropic rate limit", "The AI service is busy right now. Please try again in a minute.");
-      }
-      throw new LlmError(`Anthropic call failed: ${String(err)}`);
+      const kind = err instanceof ProviderError ? err.kind : "other";
+      await logCall(ctx, { ...logBase, model, attempt, ok: false, latencyMs: Date.now() - started, error: String((err as Error).message).slice(0, 300) });
+      throw new LlmError(`[${task.name}] ${String((err as Error).message)}`, USER_MESSAGES[kind]);
     }
 
-    const usage = response.usage;
-    const text = response.content.flatMap((b) => (b.type === "text" ? [b.text] : [])).join("");
     const base = {
-      task: task.name, provider, model: response.model, promptVersion: task.promptVersion, attempt,
-      inputTokens: usage.input_tokens, outputTokens: usage.output_tokens, latencyMs: Date.now() - started,
-      costUsd: costUsd(model, usage.input_tokens, usage.output_tokens), stopReason: response.stop_reason,
+      ...logBase, model: result.model, attempt, inputTokens: result.inputTokens, outputTokens: result.outputTokens,
+      latencyMs: Date.now() - started, costUsd: costUsd(model, result.inputTokens, result.outputTokens),
+      priced: hasPrice(model), stopReason: result.stopReason,
     };
 
-    if (response.stop_reason === "refusal") {
+    if (result.refused) {
       await logCall(ctx, { ...base, ok: false, error: "refusal" });
-      throw new LlmError(`[${task.name}] model refused`, "We couldn't process this content. Please check your input and try again.");
+      throw new LlmError(`[${task.name}] model refused`, USER_MESSAGES.refused);
     }
 
-    let candidate: unknown;
     try {
-      candidate = extractJson(text);
-      const parsed = task.schema.safeParse(candidate);
+      const parsed = task.schema.safeParse(extractJson(result.text));
       if (parsed.success) {
         await logCall(ctx, { ...base, ok: true });
-        return { data: parsed.data, modelVersion: response.model, promptVersion: task.promptVersion };
+        return { data: parsed.data, modelVersion: `${provider}/${result.model}`, promptVersion: task.promptVersion };
       }
       lastError = parsed.error.issues.map((i) => `${i.path.join(".")}: ${i.message}`).join("; ");
     } catch (err) {
@@ -154,11 +163,8 @@ export async function runTask<I, O>(task: LlmTask<I, O>, input: I, ctx: CallCtx 
     await logCall(ctx, { ...base, ok: false, error: lastError.slice(0, 500) });
 
     // Retry once, telling the model exactly what failed validation.
-    messages.push({ role: "assistant", content: text || "(empty)" });
-    messages.push({
-      role: "user",
-      content: `Your previous response failed validation: ${lastError}\nReturn the corrected JSON object only.`,
-    });
+    messages.push({ role: "assistant", content: result.text || "(empty)" });
+    messages.push({ role: "user", content: `Your previous response failed validation: ${lastError}\nReturn the corrected JSON object only.` });
   }
   throw new LlmError(`[${task.name}] validation failed twice: ${lastError}`);
 }

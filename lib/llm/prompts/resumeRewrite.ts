@@ -31,6 +31,7 @@ export const resumeRewriteTask: LlmTask<Input, RewriteOutput> = {
   promptVersion: PROMPT_VERSION,
   schema: RewriteSchema,
   maxTokens: 4000,
+  temperature: 0,
   system: `You suggest rewrites of resume bullets for a fresh graduate targeting a specific role.
 ${DATA_RULES}
 Strict rules:

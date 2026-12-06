@@ -25,6 +25,7 @@ export const interviewScoreTask: LlmTask<Input, TurnScore> = {
   promptVersion: PROMPT_VERSION,
   schema: TurnScoreSchema,
   maxTokens: 2000,
+  temperature: 0,
   system: `You score one interview answer from a fresh graduate. Score each dimension 1–5:
 - relevance: did it answer the actual question;
 - depth: enough technical detail or reasoning;

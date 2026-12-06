@@ -15,6 +15,7 @@ export const interviewSummaryTask: LlmTask<Input, InterviewSummary> = {
   promptVersion: PROMPT_VERSION,
   schema: InterviewSummarySchema,
   maxTokens: 4000,
+  temperature: 0.4,
   system: `You write the end-of-session feedback for a mock interview. Give 2–3 "strengths", 2–3 "main_issues", and an "improved_sample_answer" for the weakest question (by index). The sample answer must only use facts the student actually mentioned; where a specific detail is missing, write a placeholder like [Please add: specific number] or [your example].
 ${DATA_RULES}
 Schema: {"strengths":[string],"main_issues":[string],"improved_sample_answer":{"question_index":int,"answer":string}}

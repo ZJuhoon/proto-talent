@@ -17,8 +17,19 @@ npm run dev               # http://localhost:3000
 - **Admin:** log in with `admin@prototalent.local` (no invite code needed). You land on `/admin`.
 - On the upload step, "or use a sample" and "Fill sample JD" load the synthetic fixtures. Real PDF/DOCX uploads work too.
 
-### Mock vs. real AI
-With no `ANTHROPIC_API_KEY` in `.env`, every AI step uses a **deterministic mock** (keyword heuristics) and a yellow banner says so. To use Claude, set `ANTHROPIC_API_KEY` and restart. Models come from `LLM_MODEL_MAIN` / `LLM_MODEL_LIGHT`.
+### AI providers
+Set one API key in `.env` and restart. With no key, every AI step uses a **deterministic mock** (keyword heuristics) and a yellow banner says so.
+
+| Provider | Key in `.env` | Default models (main / light) | Notes |
+|---|---|---|---|
+| Claude (Anthropic) | `ANTHROPIC_API_KEY` | `claude-sonnet-5-5` / `claude-haiku-5-5` | Default when its key is set |
+| DeepSeek | `DEEPSEEK_API_KEY` | `deepseek-v4-pro` / `deepseek-flash` | Reachable from mainland China |
+| Qwen (Alibaba Cloud Model Studio) | `DASHSCOPE_API_KEY` | `qwen-plus` / `qwen-flash` | Reachable from mainland China. Set `QWEN_BASE_URL` to your key's region |
+
+- With several keys set, `LLM_PROVIDER=auto` picks Claude, then DeepSeek, then Qwen. Set `LLM_PROVIDER` to `anthropic`, `deepseek`, `qwen` or `mock` to choose one.
+- `LLM_MODEL_MAIN` / `LLM_MODEL_LIGHT` override the active provider's models.
+- Qwen has no built-in prices, so the admin cost figures stay at $0 until you set `LLM_PRICES` (see `.env.example`).
+- The admin dashboard shows which provider is active.
 
 ## Other commands
 

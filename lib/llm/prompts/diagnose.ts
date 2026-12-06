@@ -19,6 +19,7 @@ export const diagnoseTask: LlmTask<Input, EvidenceAssessment> = {
   promptVersion: PROMPT_VERSION,
   schema: EvidenceAssessmentSchema,
   maxTokens: 8000,
+  temperature: 0,
   system: `You are an evidence assessor for a job-readiness diagnosis. You do NOT compute any score; you only judge evidence.
 ${DATA_RULES}
 For EACH listed JD skill requirement, look for evidence in the resume and output:

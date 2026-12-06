@@ -47,6 +47,7 @@ export const planTask: LlmTask<Input, PlanOutput> = {
   promptVersion: PROMPT_VERSION,
   schema: PlanSchema,
   maxTokens: 8000,
+  temperature: 0.4,
   system: `You design short, realistic gap-closing plans for fresh graduates targeting their first tech-related job.
 Rules:
 - 2–4 weeks; total task hours per week must not exceed the student's weekly hours.

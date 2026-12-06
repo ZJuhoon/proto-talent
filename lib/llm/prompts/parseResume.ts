@@ -10,6 +10,7 @@ export const parseResumeTask: LlmTask<{ resumeText: string }, ParsedResume> = {
   promptVersion: PROMPT_VERSION,
   schema: ParsedResumeSchema,
   maxTokens: 8000,
+  temperature: 0,
   system: `You structure fresh-graduate resumes for a job-readiness tool.
 ${DATA_RULES}
 Extract: education, experience, projects, skills, certifications. For every item include "source_quote": a verbatim, contiguous snippet copied exactly from the resume (same spelling, punctuation and spacing). Never invent or embellish content. If a section is absent, return an empty array.

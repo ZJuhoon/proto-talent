@@ -19,7 +19,7 @@ export default async function RootLayout({ children }: { children: React.ReactNo
       <body>
         {mock && (
           <div className="no-print bg-amber-100 px-4 py-1.5 text-center text-xs text-amber-900">
-            Demo mode: AI steps use a deterministic mock (no API key set). Add <code>ANTHROPIC_API_KEY</code> to <code>.env</code> to use Claude.
+            Demo mode: AI steps use a deterministic mock (no API key set). Add <code>ANTHROPIC_API_KEY</code>, <code>DEEPSEEK_API_KEY</code> or <code>DASHSCOPE_API_KEY</code> (Qwen) to <code>.env</code> to use a real model.
           </div>
         )}
         <header className="no-print border-b border-slate-200 bg-white">

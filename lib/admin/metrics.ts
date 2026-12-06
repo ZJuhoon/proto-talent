@@ -11,6 +11,7 @@ interface LlmEventProps {
   outputTokens?: number;
   diagnosisId?: string;
   estimated?: boolean;
+  priced?: boolean;
 }
 
 const mean = (xs: number[]) => (xs.length ? xs.reduce((a, b) => a + b, 0) / xs.length : null);
@@ -78,6 +79,7 @@ export async function pilotMetrics() {
     avgCostPerStudent: costUsers ? totalCost / costUsers : null,
     totalLlmCalls: events.length,
     costEstimated: events.some((e) => e.estimated),
+    unpricedCalls: events.filter((e) => e.priced === false).length,
     fullFlows,
   };
 }
