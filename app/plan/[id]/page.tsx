@@ -1,3 +1,6 @@
+import { completedTasks, taskKey } from "@/lib/plan/progress";
+import { TaskToggle } from "../Progress";
+import { hasConsent } from "@/lib/auth/session";
 import { notFound } from "next/navigation";
 import { prisma } from "@/lib/db";
 import { requireUser, ownedDiagnosis } from "@/lib/auth/session";
@@ -28,29 +31,40 @@ export default async function PlanPage({ params }: { params: Promise<{ id: strin
   }
 
   const data = parsePlan(plan.planJson);
+  const canEdit = d.userId === user.id && await hasConsent(user.id);
+  const done = await completedTasks(user.id, plan.id);
+  const total = data.weeks.reduce((n,w)=>n+w.tasks.length,0);
+  const percent = Math.round(100*done.size/total);
   return (
     <div className="space-y-5">
       <Steps current={2} diagnosisId={id} />
       <PageHeader eyebrow={`Plan · ${role.title}`} title={`${plan.weeks}-week gap-closing plan`}>
         <p>About {d.targetJob.weeklyHours} hours a week. Links come only from our curated list. Otherwise, search the keywords given.</p>
       </PageHeader>
-      {data.weeks.map((w) => {
+      <Card>
+        <p role="status">{done.size} of {total} tasks complete · {percent}%</p>
+        <progress className="w-full accent-teal-700" aria-label="Plan completion" max={total} value={done.size}/>
+        <p className="text-sm text-slate-600">Your coach can use this progress to suggest what to work on next.</p>
+      </Card>
+      {data.weeks.map((w,week) => {
+        const completed = w.tasks.filter((_,i)=>done.has(taskKey(plan.id,week,i)));
         const hours = w.tasks.reduce((s, t) => s + t.hours, 0);
         const resources = w.focus_skills.flatMap(resourcesFor);
         return (
           <Card key={w.week}>
             <div className="flex flex-wrap items-center justify-between gap-2">
               <h2 className="text-lg font-semibold">Week {w.week}</h2>
-              <span className="text-sm text-slate-500">{hours} h planned</span>
+              <span className="text-sm text-slate-500">{completed.length}/{w.tasks.length} tasks · {hours} h planned</span>
             </div>
             <div className="mt-1 flex flex-wrap gap-1.5">{w.focus_skills.map((s) => <Badge key={s} tone="teal">{skillName(s)}</Badge>)}</div>
             <p className="mt-3 text-slate-700">{w.goal}</p>
             <ul className="mt-3 space-y-2">
-              {w.tasks.map((t) => (
-                <li key={t.title} className="flex gap-3 text-sm">
+              {w.tasks.map((t,index) => (
+                <li key={index} className="flex gap-3 text-sm">
                   <span className="w-12 shrink-0 tabular-nums text-slate-500">{t.hours} h</span>
                   <div>
                     <p>{t.title}</p>
+                    {canEdit && <TaskToggle planId={plan.id} week={week} index={index} title={t.title} done={done.has(taskKey(plan.id,week,index))}/>}
                     <p className="text-xs text-slate-500">Search: {t.keywords.join(" · ")}</p>
                   </div>
                 </li>

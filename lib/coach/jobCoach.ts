@@ -1,3 +1,4 @@
+import { completedTasks, taskKey } from "@/lib/plan/progress";
 import { prisma } from "@/lib/db";
 import { decrypt } from "@/lib/privacy/crypto";
 import { redactContacts } from "@/lib/privacy/redact";
@@ -22,14 +23,14 @@ interface DiagnosisContext {
   resume: { rawText: string };
 }
 
-function planSummary(planJson: string | null): string | null {
+function planSummary(planJson: string | null, planId: string, done: Set<string>): string | null {
   if (!planJson) return null;
   try {
     const parsed = PlanSchema.safeParse(JSON.parse(planJson));
     if (!parsed.success) return null;
     return parsed.data.weeks
-      .map((week) => {
-        const tasks = week.tasks.map((task) => `${task.title} (${task.hours}h)`).join("; ");
+      .map((week,w) => {
+        const tasks = week.tasks.map((task,i) => `[${done.has(taskKey(planId,w,i)) ? "student marked done" : "open"}] ${task.title} (${task.hours}h)`).join("; ");
         const project = week.portfolio_project;
         return `Week ${week.week}: ${week.goal}\nTasks: ${tasks}` + (project ? `\nProject: ${project.title} — ${project.description}` : "");
       })
@@ -76,7 +77,7 @@ export async function answerWithJobCoach(
         requiredLevel: gap.requiredLevel,
       })),
       recommendations: recommendations.slice(0, 3),
-      planSummary: planSummary(plan?.planJson ?? null),
+      planSummary: plan ? planSummary(plan.planJson, plan.id, await completedTasks(userId, plan.id)) : null,
       context: {
         weeklyHours: diagnosis.targetJob.weeklyHours,
         jobTitle: jd.success ? jd.data.job_title : role.title,
