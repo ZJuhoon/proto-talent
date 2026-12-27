@@ -3,6 +3,8 @@
 import { useEffect, useRef, useState, type FormEvent } from "react";
 import { Button } from "@/components/ui";
 
+import { storeChat } from "@/lib/coach/memory";
+
 interface Message {
   role: "user" | "assistant";
   content: string;
@@ -18,6 +20,7 @@ interface CoachApiResponse {
 interface JobCoachProps {
   diagnosisId: string;
   initialRemaining: number;
+  saved: { messages: Message[]; notes: string; revision: string } | null;
 }
 
 const STARTER_QUESTIONS = [
@@ -26,10 +29,31 @@ const STARTER_QUESTIONS = [
   "Suggest one focused task for this week.",
 ];
 
-export function JobCoach({ diagnosisId, initialRemaining }: JobCoachProps) {
+export function JobCoach({ diagnosisId, initialRemaining, saved }: JobCoachProps) {
   const [remaining, setRemaining] = useState(initialRemaining);
   const chatLog = useRef<HTMLDivElement>(null);
-  const [messages, setMessages] = useState<Message[]>([]);
+  const [messages, setMessages] = useState<Message[]>(saved?.messages ?? []);
+  const [revision, setRevision] = useState(saved?.revision ?? null);
+  const [notes, setNotes] = useState(saved?.notes ?? "");
+  const [notice, setNotice] = useState("");
+  async function persist(items: Message[] | null) {
+    setBusy(true);
+    try {
+      const next = await storeChat(diagnosisId, revision, items ? { notes, messages: items.slice(-200) } : null);
+      setRevision(next);
+      setNotice(next ? "Saved to this diagnosis." : "Saved chat deleted.");
+      if (!items) {
+        setNotes("");
+        setMessages([]);
+        setDraft("");
+        setSuggestions(STARTER_QUESTIONS);
+      }
+    } catch {
+      setNotice("Could not update saved chat. Reload to check the latest copy.");
+    } finally {
+      setBusy(false);
+    }
+  }
   const [suggestions, setSuggestions] = useState(STARTER_QUESTIONS);
   const [draft, setDraft] = useState("");
   const [busy, setBusy] = useState(false);
@@ -54,7 +78,7 @@ export function JobCoach({ diagnosisId, initialRemaining }: JobCoachProps) {
       const response = await fetch(`/api/diagnosis/${diagnosisId}/coach`, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ message: content, history }),
+        body: JSON.stringify({ message: content, history, ...(revision ? { memory: notes } : {}) }),
       });
       const data = (await response.json().catch(() => null)) as CoachApiResponse | null;
 
@@ -68,7 +92,9 @@ export function JobCoach({ diagnosisId, initialRemaining }: JobCoachProps) {
       }
 
       const reply: Message = { role: "assistant", content: data.reply };
-      setMessages((current) => [...current, userMessage, reply]);
+      const next = [...messages, userMessage, reply];
+      setMessages(next);
+      if (revision) await persist(next);
       setDraft("");
       const nextQuestions = Array.isArray(data.suggested_questions)
         ? data.suggested_questions.filter((item): item is string => typeof item === "string").slice(0, 3)
@@ -92,10 +118,56 @@ export function JobCoach({ diagnosisId, initialRemaining }: JobCoachProps) {
         <h2 className="text-lg font-semibold">Job-search coach</h2>
         <p className="mt-1 text-sm text-slate-600">
           We send your question and up to 10 recent messages to our AI service with your resume, job description,
-          diagnosis, learning plan and latest completed interview feedback. Please leave out contact details. This chat clears when you reload the page.
+          diagnosis, learning plan and latest completed interview feedback. Please leave out contact details. Saving is
+          optional. If enabled, we encrypt up to 200 messages and your preferences per diagnosis until you clear them or
+          your account is deleted. Preferences are sent with each question.
         </p>
       </div>
 
+      <details className="rounded-lg border p-3 text-sm">
+        <summary className="cursor-pointer font-medium">Chat memory · {revision ? "On" : "Off"}</summary>
+        <label className="mt-2 block">
+          Preferences for this coach
+          <textarea
+            className="w-full rounded border p-2"
+            placeholder="Example: Practise interviews in English"
+            disabled={busy}
+            maxLength={500}
+            value={notes}
+            onChange={(e) => setNotes(e.target.value)}
+          />
+        </label>
+        <button type="button" disabled={busy} className="mr-4 text-brand underline" onClick={() => persist(messages)}>
+          {revision ? "Save preferences" : "Enable and save chat"}
+        </button>
+        {revision && (
+          <button
+            type="button"
+            disabled={busy}
+            className="text-red-700"
+            onClick={() => {
+              if (confirm("Delete saved messages and preferences?")) void persist(null);
+            }}
+          >
+            Clear and disable
+          </button>
+        )}
+        {revision && (
+          <p className="mt-2 text-slate-600">
+            Recent topics ·{" "}
+            {messages
+              .filter((m) => m.role === "user")
+              .slice(-3)
+              .map((m) => m.content.slice(0, 60))
+              .join(" · ") || "No questions yet"}
+          </p>
+        )}
+      </details>
+      {notice && (
+        <p role="status" className="text-xs">
+          {notice}
+        </p>
+      )}
       <div ref={chatLog} aria-live="polite" className="max-h-96 space-y-3 overflow-y-auto rounded-lg bg-slate-50 p-3">
         {messages.length === 0 && (
           <p className="text-sm text-slate-500">
@@ -105,9 +177,7 @@ export function JobCoach({ diagnosisId, initialRemaining }: JobCoachProps) {
         {messages.map((message, index) => {
           const isUser = message.role === "user";
           const alignment = isUser ? "justify-end" : "justify-start";
-          const bubble = isUser
-            ? "bg-brand text-white"
-            : "border border-slate-200 bg-white text-slate-800";
+          const bubble = isUser ? "bg-brand text-white" : "border border-slate-200 bg-white text-slate-800";
           return (
             <div key={`${message.role}-${index}`} className={`flex ${alignment}`}>
               <p className={`max-w-[90%] whitespace-pre-wrap rounded-xl px-3 py-2 text-sm ${bubble}`}>
@@ -150,14 +220,19 @@ export function JobCoach({ diagnosisId, initialRemaining }: JobCoachProps) {
           className="w-full resize-y rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm outline-none focus:border-brand focus:ring-2 focus:ring-brand/20"
         />
         <div className="flex flex-wrap items-center justify-between gap-2">
-          <p className="text-xs text-slate-500">Up to 2,000 characters · {remaining} requests left · Resets at midnight (UTC+8)</p>
+          <p className="text-xs text-slate-500">
+            Up to 2,000 characters · {remaining} requests left · Resets at midnight (UTC+8)
+          </p>
           <Button type="submit" disabled={busy || !draft.trim()}>
             {busy ? "Thinking…" : "Ask coach"}
           </Button>
         </div>
       </form>
-      {error && <p role="alert" className="text-sm text-red-600">{error}</p>}
+      {error && (
+        <p role="alert" className="text-sm text-red-600">
+          {error}
+        </p>
+      )}
     </section>
   );
 }
-

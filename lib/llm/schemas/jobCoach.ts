@@ -5,6 +5,7 @@ const MAX_REPLY_LENGTH = 4000;
 
 export const JobCoachRequestSchema = z.object({
   message: z.string().trim().min(1).max(MAX_MESSAGE_LENGTH),
+  memory: z.string().max(500).optional(),
   history: z
     .array(
       z.object({

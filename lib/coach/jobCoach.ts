@@ -45,6 +45,7 @@ export async function answerWithJobCoach(
   userId: string,
   question: string,
   history: JobCoachMessage[],
+  memory?: string,
 ) {
   const [plan, interview] = await Promise.all([
     prisma.plan.findFirst({ where: { diagnosisId: diagnosis.id }, orderBy: { createdAt: "desc" } }),
@@ -78,6 +79,7 @@ export async function answerWithJobCoach(
       recommendations: recommendations.slice(0, 3),
       planSummary: planSummary(plan?.planJson ?? null),
       context: {
+        preferences: memory ? redactContacts(memory) : undefined,
         weeklyHours: diagnosis.targetJob.weeklyHours,
         jobTitle: jd.success ? jd.data.job_title : role.title,
         unmappedSkills: jd.success ? jd.data.unmapped_skills.slice(0, 8) : [],

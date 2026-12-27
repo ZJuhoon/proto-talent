@@ -1,0 +1,22 @@
+import { test, expect } from "@playwright/test";
+import { openSampleDiagnosis } from "./sample";
+test("opt in, restore and erase coach memory", async ({ page }, info) => {
+  await openSampleDiagnosis(page, info.project.name);
+  await page.getByText("Chat memory · Off").click();
+  await page.getByLabel("Preferences for this coach").fill("English");
+  await page.getByText("Enable and save chat").click();
+  await expect(page.getByText("Chat memory · On")).toBeVisible();
+  await page.getByLabel("Your question").fill("测试记忆");
+  await page.getByRole("button", { name: "Ask coach", exact: true }).click();
+  await expect(page.getByLabel("Your question")).toHaveValue("", { timeout: 30000 });
+  await expect(page.getByText("Clear and disable")).toBeEnabled({ timeout: 15000 });
+  await page.reload();
+  await expect(page.getByText("测试记忆", { exact: true })).toBeVisible();
+  await page.getByText("Chat memory · On").click();
+  await expect(page.getByLabel("Preferences for this coach")).toHaveValue("English");
+  page.once("dialog", (dialog) => dialog.accept());
+  await page.getByText("Clear and disable").click();
+  await expect(page.getByText("Chat memory · Off")).toBeVisible();
+  await page.reload();
+  await expect(page.getByText("测试记忆", { exact: true })).toHaveCount(0);
+});

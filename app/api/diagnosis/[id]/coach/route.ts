@@ -32,7 +32,7 @@ export async function POST(request: Request, { params }: { params: Promise<{ id:
     if (remaining === null) {
       return NextResponse.json({ error: "Daily coach limit reached. Try again after midnight (UTC+8).", remaining: 0 }, { status: 429 });
     }
-    const result = await answerWithJobCoach(diagnosis, user.id, parsed.data.message, parsed.data.history);
+    const result = await answerWithJobCoach(diagnosis, user.id, parsed.data.message, parsed.data.history, parsed.data.memory);
     return NextResponse.json({ ...result, remaining });
   } catch (err) {
     const failure = handleError(err);

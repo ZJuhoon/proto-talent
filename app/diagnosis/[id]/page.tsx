@@ -1,3 +1,4 @@
+import {loadChat} from "@/lib/coach/memory";
 import { notFound } from "next/navigation";
 import { prisma } from "@/lib/db";
 import { requireUser, ownedDiagnosis, hasConsent } from "@/lib/auth/session";
@@ -136,7 +137,7 @@ export default async function DiagnosisPage({ params }: { params: Promise<{ id: 
       {d.userId === user.id && (
         <Card>
           {await hasConsent(user.id) ? (
-            <JobCoach key={id} diagnosisId={id} initialRemaining={await remainingQuestions(user.id)} />
+            <JobCoach saved={await loadChat(id)} key={id} diagnosisId={id} initialRemaining={await remainingQuestions(user.id)} />
           ) : (
             <>
               <h2 className="mb-3 text-lg font-semibold">Review the updated consent form to use the job-search coach</h2>

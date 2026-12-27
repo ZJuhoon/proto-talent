@@ -1,4 +1,4 @@
-export const CONSENT_VERSION = "2026-12-v3";
+export const CONSENT_VERSION = "2026-12-v4";
 export const RETENTION_MONTHS = 12;
 
 export const CONSENT_POINTS = [
