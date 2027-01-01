@@ -10,7 +10,7 @@ export function coachDay(now: Date) {
 }
 
 function dailyLimit() {
-  const limit = Number(process.env.COACH_DAILY_LIMIT ?? 20);
+  const limit = Number(process.env.COACH_DAILY_LIMIT?.trim() || 20);
   return Number.isSafeInteger(limit) && limit >= 0 ? limit : 20;
 }
 
